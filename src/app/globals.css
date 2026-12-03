@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #342820;
+  --muted: #85766b;
+  --cream: #faf7f1;
+  --rose: #ead8cf;
+  --line: #e9e0d7;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: Tahoma, Arial, sans-serif;
+}
+button, a { font: inherit; }
+a { color: inherit; text-decoration: none; }
