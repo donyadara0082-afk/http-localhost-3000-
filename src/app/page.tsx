@@ -13,7 +13,7 @@ export default function Home() {
     <main>
       <header style={{ background: "#fffdf9", borderBottom: "1px solid var(--line)" }}>
         <div style={{ maxWidth: 1120, margin: "auto", padding: "20px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
-          <a href="#" style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-1px" }}>بی‌بی مریم</a>
+          <a href="#" style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-1px" }}>مگی</a>
           <nav style={{ display: "flex", gap: 22, color: "var(--muted)", fontSize: 14 }}>
             <a href="#categories">دسته‌بندی‌ها</a><a href="#story">داستان ما</a><a href="#contact">ارتباط با ما</a>
           </nav>
@@ -30,7 +30,7 @@ export default function Home() {
         </div>
         <div style={{ minHeight: 330, borderRadius: 220, background: "linear-gradient(145deg, #ead8cf, #f3e9df 55%, #d8c0ae)", display: "grid", placeItems: "center", padding: 32, textAlign: "center" }}>
           <div style={{ border: "1px solid #fff9", borderRadius: 200, width: "100%", minHeight: 270, display: "grid", placeContent: "center", color: "#6d5142" }}>
-            <span style={{ fontSize: 58 }}>❀</span><strong style={{ fontSize: 26, fontWeight: 500 }}>بی‌بی مریم</strong><small style={{ marginTop: 10 }}>شیرینیِ دست‌سازِ خانه</small>
+            <span style={{ fontSize: 58 }}>❀</span><strong style={{ fontSize: 26, fontWeight: 500 }}>مگی</strong><small style={{ marginTop: 10 }}>شیرینیِ دست‌سازِ خانه</small>
           </div>
         </div>
       </section>
@@ -47,9 +47,9 @@ export default function Home() {
 
       <section id="story" style={{ maxWidth: 820, margin: "auto", padding: "70px 24px", textAlign: "center", lineHeight: 2.2 }}>
         <h2 style={{ fontSize: 30, fontWeight: 500 }}>از آشپزخانه‌ی ما تا لحظه‌های شیرین شما</h2>
-        <p style={{ color: "var(--muted)" }}>بی‌بی مریم، فروشگاه آنلاین شیرینی‌های خانگی؛ با سفارش‌های روزانه و پذیرش سفارش‌های مناسبتی از چند روز قبل.</p>
+        <p style={{ color: "var(--muted)" }}>مگی، فروشگاه آنلاین شیرینی‌های خانگی؛ با سفارش‌های روزانه و پذیرش سفارش‌های مناسبتی از چند روز قبل.</p>
       </section>
-      <footer id="contact" style={{ background: "#4b392f", color: "#fff8f1", padding: "28px 24px", textAlign: "center" }}>بی‌بی مریم · تهران، نارمک · سفارش شیرینی خانگی</footer>
+      <footer id="contact" style={{ background: "#4b392f", color: "#fff8f1", padding: "28px 24px", textAlign: "center" }}>· تهران، نارمک · سفارش شیرینی خانگی</footer>
     </main>
   );
 }
