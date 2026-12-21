@@ -1,4 +1,4 @@
-import { products } from "../../data/products";
+import { products } from "../../../data/products";
 import Link from "next/link";
 
 const categoryNames: Record<string, string> = {
