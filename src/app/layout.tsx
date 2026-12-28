@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "مکی | شیرینی خانگی",
-  description: "سفارش شیرینی‌های خانگی مکی در تهران و اطراف"
+  title: "ماری | فروشگاه آنلاین شیرینی",
+  description: "سفارش آنلاین شیرینی‌های خانگی ماری در تهران و اطراف"
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
