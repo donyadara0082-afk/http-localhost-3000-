@@ -19,7 +19,11 @@ function getPool(): Pool {
   return pool;
 }
 
+async function query(text: string, values?: unknown[]) {
+  return getPool().query(text, values);
+}
+
 export const db = {
-  query: (...args: any[]) => getPool().query(...args),
+  query,
   connect: () => getPool().connect(),
 };
