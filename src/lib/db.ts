@@ -1,4 +1,4 @@
-import { Pool, type QueryResult, type QueryResultRow } from "pg";
+import { Pool } from "pg";
 
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
@@ -20,7 +20,6 @@ function getPool(): Pool {
 }
 
 export const db = {
-  query: <T extends QueryResultRow = any>(text: string, values?: any[]): Promise<QueryResult<T>> =>
-    getPool().query<T>(text, values),
+  query: (...args: any[]) => getPool().query(...args),
   connect: () => getPool().connect(),
 };
