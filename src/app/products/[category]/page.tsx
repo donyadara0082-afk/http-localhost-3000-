@@ -10,7 +10,7 @@ export default async function CategoryPage({params}:{params:Promise<{category:st
  const result=await db.query(`SELECT p.id,p.name,p.description,p.image_url,v.option_kind,v.label,v.price_toman,v.stock,v.package_quantity
  FROM products p
  LEFT JOIN product_categories pc ON pc.product_id=p.id AND pc.category_id=$1
- LEFT JOIN product_variants v ON v.product_id=p.id AND v.is_active=TRUE
+ LEFT JOIN product_variants v ON v.product_id=p.id AND v.category_id=$1 AND v.is_active=TRUE
  WHERE (pc.product_id IS NOT NULL OR (NOT EXISTS(SELECT 1 FROM product_categories x WHERE x.product_id=p.id) AND p.category_id=$1))
  AND p.is_active=TRUE
  ORDER BY p.sort_order,p.name,v.id`,[category.id]);
