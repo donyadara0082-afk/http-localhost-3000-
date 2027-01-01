@@ -26,19 +26,23 @@ function validateVariants(variants: any[]) {
   return true;
 }
 async function saveVariants(client: any, productId: number, variants: any[]) {
+  const savedIds: number[] = [];
   for (const v of variants) {
     const values = [v.category_id, v.sale_type, String(v.label).trim(), Number(v.price_toman), Number(v.stock),
       v.option_kind === "whole" ? null : Number(v.package_quantity), v.is_active !== false, v.option_kind];
     if (v.id) {
-      await client.query(
+      const result = await client.query(
         `UPDATE product_variants SET category_id=$1,sale_type=$2,label=$3,price_toman=$4,stock=$5,package_quantity=$6,is_active=$7,option_kind=$8,updated_at=NOW()
-         WHERE id=$9 AND product_id=$10`, [...values, Number(v.id), productId]);
+         WHERE id=$9 AND product_id=$10 RETURNING id`, [...values, Number(v.id), productId]);
+      if (result.rows[0]?.id) savedIds.push(Number(result.rows[0].id));
     } else {
-      await client.query(
+      const result = await client.query(
         `INSERT INTO product_variants (category_id,sale_type,label,price_toman,stock,package_quantity,is_active,option_kind,product_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [...values, productId]);
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`, [...values, productId]);
+      if (result.rows[0]?.id) savedIds.push(Number(result.rows[0].id));
     }
   }
+  return savedIds;
 }
 
 export async function GET() {
@@ -90,8 +94,7 @@ export async function PUT(request: Request) {
     if(!updated.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"محصول پیدا نشد."},{status:404});}
     await client.query("DELETE FROM product_categories WHERE product_id=$1",[id]);
     for (const categoryId of categoryIds) await client.query("INSERT INTO product_categories(product_id,category_id) VALUES($1,$2)",[id,categoryId]);
-    await saveVariants(client,id,variants);
-    const retainedIds = variants.map((v:any) => Number(v.id)).filter((n:number) => Number.isSafeInteger(n) && n > 0);
+    const retainedIds = await saveVariants(client,id,variants);
     if (retainedIds.length) await client.query("DELETE FROM product_variants WHERE product_id=$1 AND NOT (id = ANY($2::bigint[]))", [id, retainedIds]);
     else await client.query("DELETE FROM product_variants WHERE product_id=$1", [id]);
     await client.query("COMMIT"); return NextResponse.json({ok:true});
