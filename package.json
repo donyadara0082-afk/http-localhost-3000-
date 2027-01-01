@@ -25,5 +25,8 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "@types/pg": "^8.11.10"
+  },
+  "overrides": {
+    "postcss": "8.5.23"
   }
 }
