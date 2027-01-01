@@ -117,7 +117,7 @@ CREATE INDEX IF NOT EXISTS order_items_order_idx ON order_items(order_id);
 
 INSERT INTO store_settings (key, value)
 VALUES
-  ('currency', '" toman "'::jsonb),
+  ('currency', '"toman"'::jsonb),
   ('free_shipping_enabled', 'false'::jsonb)
 ON CONFLICT (key) DO NOTHING;
 
