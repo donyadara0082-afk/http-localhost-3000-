@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Kind = "whole" | "slice" | "weight" | "count";
-type Variant = { id?:number; option_kind:Kind; sale_type:"single"|"package"; label:string; price_toman:string|number; stock:string|number; package_quantity?:string|number|null; is_active?:boolean };
+type Variant = { id?:number; category_id:number; option_kind:Kind; sale_type:"single"|"package"; label:string; price_toman:string|number; stock:string|number; package_quantity?:string|number|null; is_active?:boolean };
 type Product = { id:number; name:string; category_id:number; categories:{id:number;name:string}[]; description:string; image_url:string|null; is_active:boolean; variants:Variant[] };
 type Category = { id:number; name:string };
 const labels:Record<Kind,string>={whole:"کامل / تکی",slice:"اسلایسی",weight:"وزنی",count:"تعدادی"};
-const emptyVariant=(kind:Kind="whole"):Variant=>({option_kind:kind,sale_type:kind==="whole"?"single":"package",label:labels[kind],price_toman:"",stock:"0",package_quantity:kind==="whole"?null:kind==="slice"?4:"",is_active:true});
+const emptyVariant=(kind:Kind="whole",categoryId:number):Variant=>({category_id:categoryId,option_kind:kind,sale_type:kind==="whole"?"single":"package",label:labels[kind],price_toman:"",stock:"0",package_quantity:kind==="whole"?null:kind==="slice"?4:"",is_active:true});
 const inputStyle:React.CSSProperties={width:"100%",boxSizing:"border-box",padding:11,border:"1px solid #d9cbbd",borderRadius:9,background:"#fff",font:"inherit",marginTop:6};
 const card:React.CSSProperties={background:"#fffdf9",border:"1px solid #e8ded2",borderRadius:16,padding:18};
 
@@ -22,9 +22,9 @@ export default function AdminPage(){
  useEffect(()=>{load();},[]);
  function reset(){setEditing(null);setName("");setCategoryIds([]);setDescription("");setImageUrl("");setActive(false);setVariants([]);setMessage("");}
  function edit(p:Product){setEditing(p.id);setName(p.name);setCategoryIds(p.categories?.map(c=>c.id)??[p.category_id]);setDescription(p.description||"");setImageUrl(p.image_url||"");setActive(p.is_active);setVariants((p.variants||[]).map(v=>({...v,option_kind:v.option_kind|| (v.sale_type==="single"?"whole":"count"),price_toman:String(v.price_toman),stock:String(v.stock),package_quantity:v.package_quantity==null?"":String(v.package_quantity)})));setMessage("");window.scrollTo({top:0,behavior:"smooth"});}
- function addVariant(kind:Kind){setVariants(old=>[...old,emptyVariant(kind)]);}
+ function addVariant(kind:Kind){if(!categoryIds.length){setMessage("ابتدا دسته‌بندی محصول را انتخاب کن.");return;}setVariants(old=>[...old,emptyVariant(kind,categoryIds[0])]);}
  function changeVariant(i:number,key:string,value:string){setVariants(old=>old.map((v,n)=>{if(n!==i)return v;const next={...v,[key]:value};if(key==="option_kind"){const kind=value as Kind;next.option_kind=kind;next.sale_type=kind==="whole"?"single":"package";next.label=labels[kind];next.package_quantity=kind==="whole"?null:kind==="slice"?4:"";}return next;}));}
- async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");const payload={id:editing,name,category_ids:categoryIds,description,image_url:imageUrl,is_active:active,variants:variants.map(v=>({...v,price_toman:Number(v.price_toman),stock:Number(v.stock),sale_type:v.option_kind==="whole"?"single":"package",package_quantity:v.option_kind==="whole"?null:Number(v.package_quantity)}))};try{const response=await fetch("/api/admin/products",{method:editing?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok){setMessage(data.error||"ذخیره انجام نشد.");return;}reset();await load();setMessage("محصول با موفقیت ذخیره شد.");}catch{setMessage("ارتباط با سرور برقرار نشد.");}finally{setBusy(false);}}
+ async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");const payload={id:editing,name,category_ids:categoryIds,description,image_url:imageUrl,is_active:active,variants:variants.map(v=>({...v,category_id:Number(v.category_id),price_toman:Number(v.price_toman),stock:Number(v.stock),sale_type:v.option_kind==="whole"?"single":"package",package_quantity:v.option_kind==="whole"?null:Number(v.package_quantity)}))};try{const response=await fetch("/api/admin/products",{method:editing?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok){setMessage(data.error||"ذخیره انجام نشد.");return;}reset();await load();setMessage("محصول با موفقیت ذخیره شد.");}catch{setMessage("ارتباط با سرور برقرار نشد.");}finally{setBusy(false);}}
  async function remove(id:number){if(!confirm("این محصول حذف شود؟"))return;const r=await fetch("/api/admin/products",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});if(r.ok)load();}
  async function logout(){await fetch("/api/admin/logout",{method:"POST"});router.replace("/admin/login");}
  return <main dir="rtl" style={{minHeight:"100vh",background:"#f7f2eb",padding:"28px 18px 70px",color:"#4b382e"}}><div style={{maxWidth:1100,margin:"auto"}}>
@@ -41,6 +41,7 @@ export default function AdminPage(){
  <h3 style={{fontSize:17,marginBottom:8}}>گزینه‌های فروش</h3><p style={{fontSize:13,color:"#7d6b5d"}}>اگر قیمت یا موجودی هنوز مشخص نیست، فعلاً گزینه فروش اضافه نکن؛ محصول به‌صورت پیش‌نویس ذخیره می‌شود.</p>
  {variants.map((v,i)=><div key={v.id??i} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:10,padding:12,background:"#f8f3ed",borderRadius:12,marginBottom:10}}>
  <label>نوع گزینه<select value={v.option_kind} onChange={e=>changeVariant(i,"option_kind",e.target.value)} style={inputStyle}>{Object.entries(labels).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
+ <label>دستهٔ این گزینه<select required value={v.category_id} onChange={e=>setVariants(old=>old.map((x,n)=>n===i?({...x,category_id:Number(e.target.value)}):x))} style={inputStyle}>{categories.filter(c=>categoryIds.includes(c.id)).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label>عنوان نمایش<input required value={v.label} onChange={e=>changeVariant(i,"label",e.target.value)} style={inputStyle}/></label>
  {v.option_kind!=="whole"&&<label>{v.option_kind==="slice"?"تعداد اسلایس":v.option_kind==="weight"?"وزن (گرم)":"تعداد در بسته"}<input required type="number" min="1" value={v.package_quantity??""} onChange={e=>changeVariant(i,"package_quantity",e.target.value)} style={inputStyle}/></label>}
  <label>قیمت (تومان)<input required type="number" min="0" value={v.price_toman} onChange={e=>changeVariant(i,"price_toman",e.target.value)} style={inputStyle}/></label>
