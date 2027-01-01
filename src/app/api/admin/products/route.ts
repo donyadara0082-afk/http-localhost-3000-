@@ -12,12 +12,12 @@ function normalizeCategories(body: any) {
 function normalizeVariants(input: any[]) {
   return input.map((v) => {
     const kind = ["whole", "slice", "weight", "count"].includes(v.option_kind) ? v.option_kind : (v.sale_type === "single" ? "whole" : "count");
-    return { ...v, option_kind: kind, sale_type: kind === "whole" ? "single" : "package" };
+    return { ...v, category_id: Number(v.category_id), option_kind: kind, sale_type: kind === "whole" ? "single" : "package" };
   });
 }
 function validateVariants(variants: any[]) {
   for (const v of variants) {
-    if (!["whole", "slice", "weight", "count"].includes(v.option_kind) ||
+    if (!Number.isSafeInteger(v.category_id) || v.category_id < 1 || !["whole", "slice", "weight", "count"].includes(v.option_kind) ||
         !String(v.label || "").trim() ||
         !Number.isSafeInteger(Number(v.price_toman)) || Number(v.price_toman) < 0 ||
         !Number.isSafeInteger(Number(v.stock)) || Number(v.stock) < 0 ||
@@ -27,16 +27,16 @@ function validateVariants(variants: any[]) {
 }
 async function saveVariants(client: any, productId: number, variants: any[]) {
   for (const v of variants) {
-    const values = [v.sale_type, String(v.label).trim(), Number(v.price_toman), Number(v.stock),
+    const values = [v.category_id, v.sale_type, String(v.label).trim(), Number(v.price_toman), Number(v.stock),
       v.option_kind === "whole" ? null : Number(v.package_quantity), v.is_active !== false, v.option_kind];
     if (v.id) {
       await client.query(
-        `UPDATE product_variants SET sale_type=$1,label=$2,price_toman=$3,stock=$4,package_quantity=$5,is_active=$6,option_kind=$7,updated_at=NOW()
-         WHERE id=$8 AND product_id=$9`, [...values, Number(v.id), productId]);
+        `UPDATE product_variants SET category_id=$1,sale_type=$2,label=$3,price_toman=$4,stock=$5,package_quantity=$6,is_active=$7,option_kind=$8,updated_at=NOW()
+         WHERE id=$9 AND product_id=$10`, [...values, Number(v.id), productId]);
     } else {
       await client.query(
-        `INSERT INTO product_variants (sale_type,label,price_toman,stock,package_quantity,is_active,option_kind,product_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [...values, productId]);
+        `INSERT INTO product_variants (category_id,sale_type,label,price_toman,stock,package_quantity,is_active,option_kind,product_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [...values, productId]);
     }
   }
 }
@@ -48,7 +48,7 @@ export async function GET() {
       COALESCE((SELECT json_agg(json_build_object('id',pc.category_id,'name',cat.name) ORDER BY pc.sort_order,cat.name)
         FROM product_categories pc JOIN categories cat ON cat.id=pc.category_id WHERE pc.product_id=p.id),
         '[]'::json) AS categories,
-      COALESCE((SELECT json_agg(json_build_object('id',v.id,'sale_type',v.sale_type,'option_kind',v.option_kind,'label',v.label,
+      COALESCE((SELECT json_agg(json_build_object('id',v.id,'category_id',v.category_id,'sale_type',v.sale_type,'option_kind',v.option_kind,'label',v.label,
         'price_toman',v.price_toman,'stock',v.stock,'package_quantity',v.package_quantity,'is_active',v.is_active)
         ORDER BY v.id) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants
     FROM products p ORDER BY p.sort_order,p.id DESC
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
   if (!(await authorized())) return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
   let body: any; try { body=await request.json(); } catch { return NextResponse.json({error:"درخواست نامعتبر است."},{status:400}); }
   const name=String(body.name||"").trim(), categoryIds=normalizeCategories(body), variants=normalizeVariants(Array.isArray(body.variants)?body.variants:[]);
-  if (!name || !categoryIds.length || !validateVariants(variants)) return NextResponse.json({error:"نام و حداقل یک دسته لازم است؛ قیمت و موجودی گزینه‌ها را هم بررسی کن."},{status:400});
+  if (!name || !categoryIds.length || variants.some(v=>!categoryIds.includes(v.category_id)) || !validateVariants(variants)) return NextResponse.json({error:"نام و حداقل یک دسته لازم است؛ قیمت و موجودی گزینه‌ها را هم بررسی کن."},{status:400});
   const client=await db.connect();
   try {
     await client.query("BEGIN");
@@ -81,7 +81,7 @@ export async function PUT(request: Request) {
   if (!(await authorized())) return NextResponse.json({error:"دسترسی غیرمجاز"},{status:401});
   let body:any; try {body=await request.json();} catch {return NextResponse.json({error:"درخواست نامعتبر است."},{status:400});}
   const id=Number(body.id),name=String(body.name||"").trim(),categoryIds=normalizeCategories(body),variants=normalizeVariants(Array.isArray(body.variants)?body.variants:[]);
-  if (!Number.isSafeInteger(id)||!name||!categoryIds.length||!validateVariants(variants)) return NextResponse.json({error:"اطلاعات محصول یا گزینه‌های فروش معتبر نیست."},{status:400});
+  if (!Number.isSafeInteger(id)||!name||!categoryIds.length||variants.some(v=>!categoryIds.includes(v.category_id))||!validateVariants(variants)) return NextResponse.json({error:"اطلاعات محصول یا گزینه‌های فروش معتبر نیست."},{status:400});
   const client=await db.connect();
   try {
     await client.query("BEGIN");
