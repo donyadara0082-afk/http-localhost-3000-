@@ -1,24 +1,26 @@
-import { Pool } from "pg";
+import { Pool, type QueryResultRow } from "pg";
 
 const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
-function createPool() {
+function getPool(): Pool {
+  if (globalForPg.pgPool) return globalForPg.pgPool;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not configured");
   }
-
-  return new Pool({
+  const pool = new Pool({
     connectionString,
     ssl: { rejectUnauthorized: false },
     max: 5,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
   });
+  if (process.env.NODE_ENV !== "production") globalForPg.pgPool = pool;
+  return pool;
 }
 
-export const db = globalForPg.pgPool ?? createPool();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPg.pgPool = db;
-}
+export const db = {
+  query: <T extends QueryResultRow = any>(...args: Parameters<Pool["query"]>) =>
+    getPool().query<T>(...args as [any]),
+  connect: () => getPool().connect(),
+};
