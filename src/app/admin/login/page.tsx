@@ -21,6 +21,7 @@ export default function AdminLoginPage() {
       <label>رمز عبور</label><input required type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" style={field}/>
       {message&&<p role="alert" style={{color:"#a33"}}>{message}</p>}
       <button disabled={busy} style={button}>{busy?"در حال ورود...":"ورود به پنل"}</button>
+      <p style={{marginTop:18,fontSize:13,color:"#817064"}}>اولین‌بار وارد پنل می‌شوید؟ <a href="/admin/setup" style={{color:"#80624e",textDecoration:"underline"}}>ساخت حساب مدیریت</a></p>
     </form>
   </main>;
 }
