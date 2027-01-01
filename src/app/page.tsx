@@ -1,11 +1,11 @@
 const categories = [
-  "شیرینی خشک",
-  "کوکی و کلوچه",
-  "کیک",
-  "شیرینی مناسبتی",
-  "باکس و پک هدیه",
-  "شیرینی تر",
-  "رژیمی"
+  { name: "کیک‌ها", slug: "cakes" },
+  { name: "شیرینی تر", slug: "cream-sweets" },
+  { name: "شیرینی خشک", slug: "dry-sweets" },
+  { name: "کوکی‌ها", slug: "cookies" },
+  { name: "نان و محصولات صبحانه", slug: "breads-breakfast" },
+  { name: "مناسبتی و هدیه", slug: "occasions-gifts" },
+  { name: "رژیمی", slug: "diet" },
 ];
 
 export default function Home() {
@@ -40,7 +40,7 @@ export default function Home() {
           <p style={{ color: "#9b7664", textAlign: "center" }}>انتخابی برای هر سلیقه</p>
           <h2 style={{ textAlign: "center", fontSize: 32, fontWeight: 500, margin: "8px 0 34px" }}>دسته‌بندی محصولات</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-            {categories.map((category, index) => <a key={category} href="#" style={{ background: index % 2 ? "#f7f0e9" : "#f2e6df", borderRadius: 18, minHeight: 116, display: "grid", placeItems: "center", padding: 18, fontSize: 18 }}>{category}</a>)}
+            {categories.map((category, index) => <a key={category.slug} href={`/products/${category.slug}`} style={{ background: index % 2 ? "#f7f0e9" : "#f2e6df", borderRadius: 18, minHeight: 116, display: "grid", placeItems: "center", padding: 18, fontSize: 18 }}>{category.name}</a>)}
           </div>
         </div>
       </section>
