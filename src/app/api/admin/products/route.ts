@@ -91,6 +91,9 @@ export async function PUT(request: Request) {
     await client.query("DELETE FROM product_categories WHERE product_id=$1",[id]);
     for (const categoryId of categoryIds) await client.query("INSERT INTO product_categories(product_id,category_id) VALUES($1,$2)",[id,categoryId]);
     await saveVariants(client,id,variants);
+    const retainedIds = variants.map((v:any) => Number(v.id)).filter((n:number) => Number.isSafeInteger(n) && n > 0);
+    if (retainedIds.length) await client.query("DELETE FROM product_variants WHERE product_id=$1 AND NOT (id = ANY($2::bigint[]))", [id, retainedIds]);
+    else await client.query("DELETE FROM product_variants WHERE product_id=$1", [id]);
     await client.query("COMMIT"); return NextResponse.json({ok:true});
   } catch {await client.query("ROLLBACK");return NextResponse.json({error:"ویرایش محصول انجام نشد."},{status:500});}
   finally {client.release();}
